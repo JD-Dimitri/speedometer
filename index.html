@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SPEEDOMETER</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Compteur de vitesse GPS en temps réel : voiture, moto, camion, bus, vélo, train, bateau, drone, hélicoptère, avion, fusée.">
+<meta name="theme-color" content="#35383b">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+<div id="root">
+  <!-- Visible seulement si l'application ne démarre pas. Styles en ligne : aucun script requis. -->
+  <div style="max-width:34em;margin:0 auto;padding:32px 20px;font:18px/1.5 Arial,sans-serif">
+    <h1 style="font-size:28px;margin:0 0 12px">SPEEDOMETER</h1>
+    <p id="boot">Si ce message reste affiché, le lecteur de fichiers utilisé n’exécute pas l’application.</p>
+    <p><b>Sur Android :</b> téléchargez le fichier, ouvrez l’application Fichiers, puis Téléchargements. Restez appuyé sur le fichier, touchez les trois points, « Ouvrir avec », puis Chrome.</p>
+  </div>
+</div>
+<script>
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('boot');
+  if (b && e.message) b.textContent = 'L’application n’a pas pu démarrer : ' + e.message;
+});
+</script>
+<script type="module" src="/src/main.tsx"></script></body>
+</html>
