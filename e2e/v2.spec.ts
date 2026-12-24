@@ -49,7 +49,8 @@ for (const [w, h, scheme] of [[360, 740, 'light'], [390, 844, 'dark'], [1366, 76
     if (k === 'moto') await page.click('#others');
     await page.click(`[data-k=${k}]`); await expect(page.locator('#tag')).toHaveText('SIMULATION'); await page.waitForTimeout(k === 'car' ? 5000 : 200);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const max = (await page.locator('#r-max').boundingBox())!, avg = (await page.locator('#r-avg').boundingBox())!, dial = (await page.locator('#dial').boundingBox())!;
+    // Lecture en une fois : le message d'état peut passer sur deux lignes et décaler la page entre deux mesures.
+    const [max, avg, dial] = await page.evaluate(() => ['#r-max', '#r-avg', '#dial'].map((q) => { const b = document.querySelector(q)!.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width }; })) as [DOMRect, DOMRect, DOMRect];
     expect(avg.y).toBeCloseTo(max.y, 0); // deux colonnes de mesures
     if (w > 900) expect(max.x).toBeGreaterThan(dial.x + dial.width); // mesures à côté du cadran
     if (k === 'car' || k === 'bus') await page.screenshot({ path: `test-results/shots/v2-${k}-${w}.png` });
