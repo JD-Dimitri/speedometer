@@ -11,7 +11,8 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build && vite build --mode standalone",
     "test:e2e": "playwright test",
-    "preview": "vite preview --port 8080"
+    "preview": "vite preview --port 8080",
+    "build:v3": "tsc --noEmit && vite build -c vite.v3.config.ts --mode app && vite build -c vite.v3.config.ts --mode module"
   },
   "dependencies": {
     "@fontsource/barlow-semi-condensed": "^5.3.1",
@@ -27,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "fake-indexeddb": "^6.2.9",
+    "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",

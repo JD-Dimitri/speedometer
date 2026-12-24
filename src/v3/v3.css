@@ -1,0 +1,5 @@
+@import "../style.css";
+/* La page V3 est dans v3/ : les classes Tailwind, elles, sont dans src/. */
+@source "../";
+/* En vol, l'altitude, la vitesse verticale et le cap passent en premier. */
+.reads>div:is(:has(#r-alt),:has(#r-vz)){order:-1}

@@ -15,11 +15,13 @@ Dernière mise à jour : 24/12/2026.
 - Position affichée dès l'ouverture, sans démarrer la mesure ; message sur la carte si le GPS est refusé ou en attente.
 - Trajets dans IndexedDB : consultation, relecture accélérée, export GPX, CSV et JSON.
 - Application installable et utilisable hors ligne (fond de carte excepté), plus une version en un seul fichier HTML.
+- V3 « SPEEDOMETER Vol » (véhicules volants, module pour COCKPIT SCHOOL) : voir `docs/V3_VOL.md`.
 
 ## Tests
 
-- `npm test` : 43 tests du moteur et du stockage.
+- `npm test` : 52 tests du moteur, du stockage et du module V3.
 - `npm run test:e2e` : 20 parcours dans Chromium, avec GPS et récepteur série simulés et tuiles de carte remplacées.
+- `npm run build:v3` puis `e2e/v3.spec.ts` : 8 parcours de la V3.
 - **Non vérifié** : GPS réel en déplacement, récepteur USB ou Bluetooth réel, Safari et iPhone.
 - **CI** : `.github/workflows/ci.yml`, lancé à chaque push ; résultats dans l'onglet Actions du dépôt.
 

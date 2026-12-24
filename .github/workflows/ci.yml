@@ -17,6 +17,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
+      - run: npm run build:v3
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
@@ -26,4 +27,6 @@ jobs:
           path: |
             dist
             dist-standalone
+            dist-v3
+            dist-module
             test-results
