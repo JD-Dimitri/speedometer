@@ -11,7 +11,8 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build && vite build --mode standalone",
     "test:e2e": "playwright test",
-    "preview": "vite preview --port 8080"
+    "preview": "vite preview --port 8080",
+    "build:v2": "tsc --noEmit && vite build -c vite.v2.config.ts --mode app && vite build -c vite.v2.config.ts --mode module"
   },
   "dependencies": {
     "@fontsource/barlow-semi-condensed": "^5.3.1",

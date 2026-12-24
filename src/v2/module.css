@@ -1,0 +1,31 @@
+/* Styles du module, enfermés dans son Shadow DOM : ils n'atteignent pas la page hôte, et inversement. */
+:host{display:block;container-type:inline-size;--stage2:#24272a;--ink:#f1f2f2;--dim:#aeb3b6;--face:#111314;--red:#ff4a33;color:#fff;font:500 16px/1.35 "Barlow Condensed","Barlow Semi Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+.panel{background:#35383b;padding:12px;border-radius:8px}
+.body{display:grid;gap:12px;align-items:center}
+#dial{display:block;width:min(100%,var(--speedometer-cadran,300px));margin-inline:auto;overflow:visible}
+.rim{fill:var(--stage2)}.face{fill:var(--face)}
+#dial line{stroke:var(--ink);stroke-width:2}#dial line.major{stroke-width:5}
+#dial text{fill:var(--ink);text-anchor:middle}
+.ticks text{font-size:21px;font-weight:700;dominant-baseline:central}
+#dial .big{font-size:120px;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#dial .unit{font-size:27px;font-weight:700}#dial .second{font-size:23px;fill:var(--dim)}
+#dial .trip{font-size:26px;font-weight:700}
+#dial .tag{font-size:21px;font-weight:700;fill:#ff7a68}
+#dial .shape{color:var(--ink)}.needle{fill:var(--red)}
+.over{fill:none;stroke:var(--red);stroke-width:8;opacity:.85}
+.alert .face{fill:#b81f0e}.alert #dial text,.alert .needle{fill:#fff}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+dl>div{border-top:1px solid #ffffff59;padding-top:4px}
+dt{font-size:15px;color:#d5d7d8}dd{font-size:21px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+#status{margin-top:10px;color:#d5d7d8;font-size:15px}
+button{font:inherit;color:inherit;background:none;border:1.5px solid #ffffff80;border-radius:6px;min-height:44px;padding:6px 10px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:#fff;color:#16181a;border-color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.kinds,.others{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.kinds button,.others button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px}
+.kinds svg,.others svg{width:38px;height:17px;flex:none}
+@container (min-width:460px){.body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* Très étroit (téléphone, pendant la conduite) : seulement le cadran, sans graduations chiffrées devenues illisibles. */
+@container (max-width:239px){.panel{padding:6px}dl,#status,.ticks text,#dial .shape{display:none}#dial .big{font-size:140px}#dial .unit{font-size:36px}#dial .second{font-size:28px}#dial .trip{font-size:30px}#dial .tag{font-size:25px}}

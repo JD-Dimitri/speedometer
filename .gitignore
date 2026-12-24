@@ -157,5 +157,7 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 dist-standalone/
+dist-v2/
+dist-module/
 test-results/
 playwright-report/

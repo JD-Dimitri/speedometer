@@ -16,6 +16,8 @@ Dernière mise à jour : 24/12/2026.
 - Trajets dans IndexedDB : consultation, relecture accélérée, export GPX, CSV et JSON.
 - Application installable et utilisable hors ligne (fond de carte excepté), plus une version en un seul fichier HTML.
 
+- **V2 voiture** (`feat/v2-voiture`) : application limitée aux véhicules roulants et module pour le VTC Simulator, voir `docs/V2_VOITURE.md`.
+
 ## Tests
 
 - `npm test` : 43 tests du moteur et du stockage.
