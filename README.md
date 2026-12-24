@@ -18,7 +18,7 @@ GPS position and trajectories in real time.
 ## Supported Vehicles
 
 - Cars and motorcycles
-- Bicycles, walking and running
+- Bicycles, walking, running, swimming, horse riding, roller, ski, kayak and sailing
 - Trucks and buses
 - Trains
 - Aircraft and helicopters

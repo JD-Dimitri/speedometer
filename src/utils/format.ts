@@ -12,7 +12,7 @@ export function speedText(v: number | null, u: UnitId, veh: Vehicle, alt: number
   const c = convert(v, u, alt);
   return c == null ? '–' : u === 'mach' ? 'Mach ' + fr(c, 2) : `${fr(c, decimals(u, veh))} ${UNITS[u].label}`;
 }
-/** Allure en minutes par kilomètre ; rien sous 1 km/h, où elle n'a pas de sens. */
-export const pace = (v: number) => (v < 0.28 ? '' : `${clock(Math.round(1000 / v))} min/km`);
+/** Allure en minutes pour `per` mètres ; rien sous 1 km/h, où elle n'a pas de sens. */
+export const pace = (v: number, per = 1000) => (v < 0.28 ? '' : `${clock(Math.round(per / v))} min/${per === 1000 ? 'km' : per + ' m'}`);
 export const when = (t: number) => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 export const compass = (h: number) => `${fr(Math.round(h) % 360)}° ${['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(h / 45) % 8]}`;

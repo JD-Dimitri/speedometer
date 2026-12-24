@@ -35,3 +35,14 @@ export class Trip implements TripData {
 }
 export const average = (t: Pick<TripData, 'distance' | 'moving'>) => (t.moving > 0 ? t.distance / t.moving : null);
 export const duration = (t: Pick<TripData, 'start' | 'end'>) => (t.end - t.start) / 1000;
+
+/** Total par mode : trajets réels enregistrés, plus la mesure en cours. Les simulations sont exclues. */
+export function totals(trips: TripData[], current: TripData | null = null): Map<VehicleId, { distance: number; count: number }> {
+  const out = new Map<VehicleId, { distance: number; count: number }>();
+  for (const t of [...trips.filter((x) => x.id !== current?.id), ...(current ? [current] : [])]) {
+    if (t.source === 'demo') continue;
+    const r = out.get(t.vehicle) ?? { distance: 0, count: 0 };
+    out.set(t.vehicle, { distance: r.distance + t.distance, count: r.count + 1 });
+  }
+  return out;
+}

@@ -6,13 +6,15 @@ import { VEHICLES } from './modules/vehicles/vehicles';
 import { convert, toMs, UNIT_IDS, UNITS } from './modules/speedometer/units';
 import { scaleFor } from './modules/speedometer/scale';
 import { alarm, EMBEDDED } from './services/device';
-import { decimals, fr, pace } from './utils/format';
+import { totals } from './modules/analytics/trip';
+import { decimals, distance, fr, pace } from './utils/format';
 import { VehiclePicker } from './components/VehiclePicker';
 import { Dial } from './components/Dial';
 import { Readouts } from './components/Readouts';
 import { MapPanel } from './components/MapPanel';
 import { SpeedChart } from './components/SpeedChart';
 import { History } from './components/History';
+import { Distances } from './components/Distances';
 import { Facts } from './components/Facts';
 import { Guard } from './components/Guard';
 import { Hud } from './components/Hud';
@@ -48,6 +50,7 @@ export function App() {
   // La saisie de l'alerte garde le texte tapé ; la valeur est stockée en m/s.
   const [draft, setDraft] = useState<string | null>(null);
   const limitText = draft ?? (limit == null ? '' : String(+convert(limit, unit)!.toFixed(unit === 'mach' ? 2 : 1)));
+  const running = live ? s.trip : null, total = totals(s.trips, running).get(vehicle)?.distance ?? 0;
   const second: UnitId = unit === 'kmh' ? 'ms' : 'kmh';
   return (
     <div data-medium={v.medium}>
@@ -56,9 +59,9 @@ export function App() {
           <header className="flex items-baseline justify-between gap-4"><h1>SPEEDOMETER</h1><p id="status" role="status" className="text-right leading-tight">{s.status}</p></header>
           <VehiclePicker value={vehicle} locked={live && s.source !== 'demo'} onChange={choose} />
           <div className="grid items-center gap-6 min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] min-[900px]:gap-12">
-            <div className="dialbox"><Dial {...{ scale, text, unit, tag, vehicle }} value={on ? shown : 0} limit={convert(limit, unit)} second={on && speed != null ? v.onFoot ? pace(speed) : `${fr(convert(speed, second)!, second === 'ms' ? 1 : 0)} ${UNITS[second].label}` : ''} /></div>
+            <div className="dialbox"><Dial {...{ scale, text, unit, tag, vehicle }} value={on ? shown : 0} limit={convert(limit, unit)} trip={s.trip ? distance(s.trip.distance) : ''} second={on && speed != null ? v.pace ? pace(speed, v.pace) : `${fr(convert(speed, second)!, second === 'ms' ? 1 : 0)} ${UNITS[second].label}` : ''} /></div>
             <div>
-              <Readouts sample={s.sample} trip={s.trip} {...{ unit, vehicle }} />
+              <Readouts sample={s.sample} trip={s.trip} total={total} {...{ unit, vehicle }} />
               <div className="mt-5 flex gap-2.5">
                 <button id="start" className="primary grow" onClick={() => void (on ? session.stop() : session.start(vehicle, source, baud))}>{live ? 'Arrêter et enregistrer' : on ? 'Arrêter la relecture' : 'Démarrer la mesure'}</button>
                 <button id="hud" onClick={() => setHud(true)}>Plein écran</button>
@@ -73,6 +76,7 @@ export function App() {
                 {source === 'serial' && <label>Débit du récepteur<select id="baud" value={baud} disabled={on} onChange={(e) => setBaud(+e.target.value)}>{[4800, 9600, 38400, 115200].map((b) => <option key={b}>{b}</option>)}</select></label>}
                 {(s.mode === 'replay' || s.trips.length > 0) && !live && <label>Vitesse de relecture<select id="rate" value={s.replayRate} onChange={(e) => session.setReplayRate(+e.target.value)}>{[1, 5, 20, 60].map((r) => <option key={r} value={r}>{r} ×</option>)}</select></label>}
               </div>
+              {v.note && <p id="modenote" className="msg">{v.note}</p>}
               {(s.message || EMBEDDED) && <p id="msg" role="alert" className="msg">{s.message || PREVIEW}</p>}
             </div>
           </div>
@@ -81,10 +85,11 @@ export function App() {
       <main>
         <Guard name="La carte"><MapPanel s={s} /></Guard>
         <section><div className="head"><h2>Vitesse sur les 5 dernières minutes</h2></div><SpeedChart series={s.series} unit={unit} vehicle={v} limit={limit} /></section>
+        <Distances trips={s.trips} current={running} />
         <History s={s} />
         <Facts />
       </main>
-      {hud && <Hud text={text} unit={UNITS[unit].label} tag={tag} alert={over} onClose={() => setHud(false)} />}
+      {hud && <Hud text={text} unit={UNITS[unit].label} tag={tag} trip={s.trip ? distance(s.trip.distance) : ''} alert={over} onClose={() => setHud(false)} />}
     </div>
   );
 }

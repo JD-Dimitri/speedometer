@@ -8,9 +8,9 @@ const A0 = -135, SWEEP = 270;
 const pol = (a: number, r: number): [number, number] => [200 + r * Math.sin((a * Math.PI) / 180), 200 - r * Math.cos((a * Math.PI) / 180)];
 const angle = (x: number, s: Scale) => A0 + SWEEP * Math.min(1.01, Math.max(0, x / s.top));
 
-interface Props { scale: Scale; value: number | null; text: string; unit: UnitId; second: string; tag: string; limit: number | null; vehicle: VehicleId }
+interface Props { scale: Scale; value: number | null; text: string; unit: UnitId; second: string; trip: string; tag: string; limit: number | null; vehicle: VehicleId }
 
-export function Dial({ scale, value, text, unit, second, tag, limit, vehicle }: Props) {
+export function Dial({ scale, value, text, unit, second, trip, tag, limit, vehicle }: Props) {
   const needle = useRef<SVGGElement>(null), shown = useRef(0);
   // L'aiguille glisse vers la valeur entre deux mesures ; le chiffre, lui, change tout de suite.
   useEffect(() => {
@@ -39,7 +39,8 @@ export function Dial({ scale, value, text, unit, second, tag, limit, vehicle }: 
       <text id="big" className="big" x="200" y="238" style={text.length > 4 ? { fontSize: 88 } : undefined}>{text}</text>
       <text className="unit" x="200" y="276">{UNITS[unit].label}</text>
       <text className="second" x="200" y="306">{second}</text>
-      <text id="tag" className="tag" x="200" y="342">{tag}</text>
+      <text id="trip" className="trip" x="200" y="341">{trip}</text>
+      <text id="tag" className="tag" x="200" y="370">{tag}</text>
       <g ref={needle} className="needle"><path d="M189 51 L200 12 L211 51 Z" /></g>
     </svg>
   );

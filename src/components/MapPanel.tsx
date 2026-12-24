@@ -4,6 +4,7 @@ import type { Locating, State } from '../services/session';
 import { session } from '../hooks/useSession';
 import { TripMap } from '../modules/navigation/map';
 import { bearing, haversine } from '../modules/geolocation/geo';
+import { VEHICLES } from '../modules/vehicles/vehicles';
 import { duration } from '../modules/analytics/trip';
 import { EMBEDDED } from '../services/device';
 import { clock, distance, fr, when } from '../utils/format';
@@ -38,7 +39,7 @@ export function MapPanel({ s }: { s: State }) {
     m.draw(track, away ? [here, dest] : []);
     m.pin('start', first); m.position(here, acc, live ? '' : 'Vous êtes ici'); m.pin('end', live || !trip ? dest : end);
     if (here && follow && (live || !trip)) {
-      if (zoomed.current) m.goTo(here); else { m.goTo(here, s.vehicle === 'plane' ? 10 : s.vehicle === 'train' || s.vehicle === 'heli' ? 12 : s.vehicle === 'walk' || s.vehicle === 'run' ? 17 : 15); zoomed.current = true; }
+      if (zoomed.current) m.goTo(here); else { m.goTo(here, s.vehicle === 'plane' ? 10 : s.vehicle === 'train' || s.vehicle === 'heli' ? 12 : VEHICLES[s.vehicle].slow ? 17 : 15); zoomed.current = true; }
     }
   }, [track, dest, live, follow, here?.lat, here?.lon, acc, trip?.id]);
   useEffect(() => { if (!live && trip) { map.current?.fit(track); setDest(null); } }, [live, trip?.id]);

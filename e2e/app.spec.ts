@@ -34,7 +34,8 @@ test('trajet complet : vitesse, carte, arrivée, enregistrement, exports, relect
   await expect(page.locator('#mapinfo')).toContainText(/^Arrivée à .* en ligne droite/);
   await page.click('#start');
   await expect(page.locator('.pin:not(.me)')).toHaveText(['Départ', 'Arrivée']); await expect(page.locator('#trips li')).toHaveCount(1);
-  await page.reload();
+  await expect(page.locator('#trip')).toHaveText('380 m'); await expect(page.locator('#r-total')).toHaveText('380 m'); await expect(page.locator('#distances li')).toContainText('1 trajet');
+  await page.reload(); await expect(page.locator('#r-total')).toHaveText('380 m');
   for (const [f, re] of [['gpx', /<trkpt lat="48\.0000000"/], ['csv', /48,0000000;2,0000000;100,0;20,00/], ['json', /"distance": 380/]] as const) {
     const [d] = await Promise.all([page.waitForEvent('download'), page.getByLabel('Exporter ce trajet').selectOption(f)]);
     expect(await readFile(await d.path(), 'utf8')).toMatch(re);
@@ -66,7 +67,7 @@ test('carte : attente, refus, puis nouvel essai', async ({ page }) => {
   await page.click('#maphelp button'); await page.evaluate(() => window.fix(1e12, {})); await expect(page.locator('.pin.me')).toBeVisible(); await expect(page.locator('#maphelp')).toHaveCount(0);
 });
 test('course à pied : vitesse et allure', async ({ page }) => {
-  await fakeGps(page); await page.goto('/'); await page.click('[data-k=run]'); await page.click('#start');
+  await fakeGps(page); await page.goto('/'); await page.click('#tab-sport'); await page.click('[data-k=run]'); await page.click('#start');
   await page.evaluate(() => { for (let i = 0; i < 10; i++) window.fix(1e12 + i * 1000, { speed: 3, latitude: 48 + i * 0.000027 }); });
   await expect(page.locator('#big')).toHaveText('10,8'); await expect(page.locator('#dial .second')).toHaveText('05:33 min/km');
   await page.screenshot({ path: 'test-results/shots/run.png' });
@@ -95,7 +96,7 @@ test('récepteur série : NMEA, puis débranchement', async ({ page }) => {
     } });
     Object.defineProperty(navigator, 'serial', { value: { requestPort: async () => ({ open: async () => {}, close: async () => {}, readable }) } });
   });
-  await page.goto('/'); await page.click('[data-k=boat]'); await page.selectOption('#source', 'serial'); await page.click('#start');
+  await page.goto('/'); await page.click('#tab-nautique'); await page.click('[data-k=boat]'); await page.selectOption('#source', 'serial'); await page.click('#start');
   await expect(page.locator('#big')).toHaveText('15,0'); await expect(page.locator('#status')).toContainText('9 satellites'); await expect(page.locator('#msg')).toContainText('débranché');
 });
 test('hors ligne : l’application se rouvre', async ({ page, context }) => {
@@ -110,14 +111,19 @@ for (const [w, h, scheme] of [[360, 740, 'light'], [390, 844, 'dark'], [720, 900
   test(`mise en page ${w} px : aucun débordement, aiguille en place`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h }); await page.emulateMedia({ colorScheme: scheme }); await page.goto('/');
     await page.selectOption('#source', 'demo');
-    for (const k of ['car', 'moto', 'bike', 'walk', 'run', 'truck', 'bus', 'train', 'boat', 'drone', 'heli', 'plane', 'rocket']) {
-      await page.click(`[data-k=${k}]`); if (k === 'car') await page.click('#start');
-      await expect(page.locator('#tag')).toHaveText('SIMULATION');
-      await page.waitForTimeout(k === 'heli' ? 7000 : k === 'rocket' ? 9000 : 300);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const d = (await page.locator('#dial .face').boundingBox())!, n = (await page.locator('.needle').boundingBox())!;
-      expect(n.x >= d.x - 1 && n.y >= d.y - 1 && n.x + n.width <= d.x + d.width + 1 && n.y + n.height <= d.y + d.height + 1).toBe(true);
-      if (k === 'heli' || k === 'rocket') await page.screenshot({ path: `test-results/shots/${k}-${w}.png`, fullPage: k === 'heli' });
+    let first = true;
+    for (const tab of ['roulant', 'volant', 'nautique', 'sport']) {
+      await page.click('#tab-' + tab);
+      for (const k of await page.locator('[data-k]').evaluateAll((a) => a.map((e) => (e as HTMLElement).dataset.k!))) {
+        await page.click(`[data-k=${k}]`); if (first) await page.click('#start'); first = false;
+        await expect(page.locator('#tag')).toHaveText('SIMULATION');
+        await page.waitForTimeout(k === 'heli' ? 4000 : k === 'rocket' ? 8000 : 150);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        expect(await page.locator('.vehicles button, .tabs button').evaluateAll((a) => a.every((e) => e.scrollWidth <= e.clientWidth + 1))).toBe(true);
+        const d = (await page.locator('#dial .face').boundingBox())!, n = (await page.locator('.needle').boundingBox())!;
+        expect(n.x >= d.x - 1 && n.y >= d.y - 1 && n.x + n.width <= d.x + d.width + 1 && n.y + n.height <= d.y + d.height + 1).toBe(true);
+        if (k === 'heli' || k === 'rocket' || k === 'swim') await page.screenshot({ path: `test-results/shots/${k}-${w}.png` });
+      }
     }
     await page.click('#hud'); await expect(page.locator('.hudin b')).toBeVisible(); if (w === 390) await page.screenshot({ path: 'test-results/shots/hud.png' });
     await page.keyboard.press('Escape'); await expect(page.locator('#hudview')).toHaveCount(0);

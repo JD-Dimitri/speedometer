@@ -4,12 +4,12 @@ import { convert, soundSpeed, toMs } from '../modules/speedometer/units';
 import { scaleFor } from '../modules/speedometer/scale';
 import { Estimator } from '../modules/speedometer/estimator';
 import { bearing, haversine, move, signalQuality } from '../modules/geolocation/geo';
-import { average, duration, Trip } from '../modules/analytics/trip';
+import { average, duration, totals, Trip } from '../modules/analytics/trip';
 import { toCsv, toGpx, toJson } from '../modules/history/export';
 import { LineParser } from '../modules/telemetry/lineParser';
 import { Demo } from '../modules/simulation/demo';
 import { pace } from '../utils/format';
-import { VEHICLE_IDS, VEHICLES } from '../modules/vehicles/vehicles';
+import { GROUPS, VEHICLE_IDS, VEHICLES } from '../modules/vehicles/vehicles';
 
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -55,7 +55,7 @@ test('marche sans vitesse GPS : lente mais bien mesurée', () => {
   const s = run(VEHICLES.walk, 90, (i) => { p = move(p, 60, 1.3); return { t: i * 1000, ...move(move(p, 0, gauss()), 90, gauss()), acc: 10, speed: null }; }).slice(30);
   near(s.reduce((a, x) => a + x.speed!, 0) / s.length, 1.3, 0.2); expect(Math.min(...s.map((x) => x.speed!))).toBeGreaterThan(0.7);
 });
-test('allure', () => { expect(pace(1000 / 330)).toBe('05:30 min/km'); expect(pace(0)).toBe(''); });
+test('allure', () => { expect(pace(1000 / 330)).toBe('05:30 min/km'); expect(pace(0)).toBe(''); expect(pace(1, 100)).toBe('01:40 min/100 m'); });
 test('saut isolé rejeté, changement durable accepté', () => {
   const s = run(car, 16, (i) => ({ t: i * 1000, speed: i < 10 ? 20 : i === 10 ? 300 : 90 }));
   expect(s[10]!.rejected).toBe(true); near(s[10]!.speed, 20, 0.5); near(s[15]!.speed, 90, 1);
@@ -77,6 +77,12 @@ test('trajet : distance, moyenne, tunnel', () => {
   near(t.distance, 2000, 0.1); near(average(t), 20, 0.01); expect(duration(t)).toBe(100);
   t.add(sample({ t: 161000, speed: 20, ground: 20, ...move(p, 0, 1180) })); near(t.distance, 3200, 1);
 });
+test('totaux par mode : réels seulement, sans compter deux fois le trajet en cours', () => {
+  const t = (id: string, vehicle: 'car' | 'walk', source: 'gps' | 'demo', distance: number) => ({ ...new Trip(vehicle, source).toData(), id, distance });
+  const r = totals([t('a', 'car', 'gps', 1000), t('b', 'car', 'gps', 500), t('c', 'car', 'demo', 9000), t('d', 'walk', 'gps', 40)], t('b', 'car', 'gps', 700));
+  expect(r.get('car')).toEqual({ distance: 1700, count: 2 }); expect(r.get('walk')).toEqual({ distance: 40, count: 1 });
+});
+test('chaque mode est rangé dans un onglet', () => expect(new Set(GROUPS.flatMap((g) => g.ids))).toEqual(new Set(VEHICLE_IDS)));
 test('exports GPX, CSV et JSON', () => {
   const t = new Trip('boat', 'demo'); t.add(sample({ t: 1, speed: 5, lat: 43.5, lon: 5.25, alt: 2 })); t.add(sample({ t: 1000 }));
   const g = toGpx(t); expect(g).toContain('lat="43.5000000" lon="5.2500000"'); expect(g).toContain('SIMULATION'); expect(g.match(/<trkpt/g)).toHaveLength(1);
@@ -100,5 +106,5 @@ test('échelles du cadran régulières', () => {
 test.each(VEHICLE_IDS)('démonstration %s : valeurs plausibles', (k) => {
   const d = new Demo(k), s = run(VEHICLES[k], 1500, (i) => d.step(0.2, i * 200)); 
   expect(s.every((x) => Number.isFinite(x.speed) && Number.isFinite(x.lat))).toBe(true);
-  const max = Math.max(...s.map((x) => x.speed!)); expect(max).toBeGreaterThan(VEHICLES[k].onFoot ? 1 : 5); expect(max).toBeLessThan(900);
+  const max = Math.max(...s.map((x) => x.speed!)); expect(max).toBeGreaterThan(VEHICLES[k].slow ? 0.9 : 3); expect(max).toBeLessThan(900);
 });

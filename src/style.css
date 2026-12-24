@@ -26,8 +26,11 @@ button{cursor:pointer}:is(button,select):disabled{opacity:.5;cursor:default}
 .stage{background:var(--stage);color:#fff;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 36px max(4vw,16px,env(safe-area-inset-left));transition:background .4s}
 .stage :focus-visible{outline-color:#fff}
 .wrap,main>section>*{max-width:1240px;margin-inline:auto}
-.vehicles{scrollbar-width:none}
-#root .vehicles button{flex:1 0 auto;min-width:74px;border-color:transparent;padding:8px 6px 6px;line-height:1.2;display:grid;justify-items:center;gap:4px}
+.tabs{display:flex;gap:4px;margin-bottom:8px;border-bottom:1.5px solid #ffffff66}
+#root .tabs button{flex:1;padding:6px 4px;border:0;border-bottom:4px solid transparent;border-radius:0;font-weight:700;font-size:18px}
+#root .tabs [aria-selected=true]{border-bottom-color:#fff}
+.vehicles{display:grid;gap:4px;grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+#root .vehicles button{border-color:transparent;padding:8px 2px 6px;line-height:1.2;display:grid;justify-items:center;gap:4px}
 #root .vehicles [aria-checked=true]{background:#fff;color:#16181a}
 .dialbox{width:min(100%,560px,74vh);margin-inline:auto}
 #dial{display:block;width:100%;overflow:visible}
@@ -37,6 +40,7 @@ button{cursor:pointer}:is(button,select):disabled{opacity:.5;cursor:default}
 .ticks text{font-size:19px;font-weight:700;dominant-baseline:central}
 #dial .big{font-size:120px;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 #dial .unit{font-size:27px;font-weight:700}#dial .second{font-size:19px;fill:var(--dim)}
+#dial .trip{font-size:26px;font-weight:700}
 #dial .tag{font-size:19px;font-weight:700;fill:light-dark(#c02210,#ff7a68)}
 #dial .shape{fill:var(--ink);color:var(--ink)}.needle{fill:var(--red)}
 .over{fill:none;stroke:var(--red);stroke-width:8;opacity:.85}
@@ -50,6 +54,10 @@ button{cursor:pointer}:is(button,select):disabled{opacity:.5;cursor:default}
 main>section{padding:36px max(4vw,16px);border-bottom:1px solid var(--line)}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .note{margin-top:12px;color:var(--dim)}.dim{color:var(--dim)}
+#distances li{display:grid;grid-template-columns:50px minmax(84px,130px) minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+#distances .bar{height:12px}#distances .bar i{display:block;height:100%;min-width:3px;background:var(--red);border-radius:0 4px 4px 0}
+#distances .num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#distances li{grid-template-columns:50px minmax(0,1fr) auto}#distances .bar{grid-column:1/-1;grid-row:2}}
 #trips li{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .facts{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:18px}
 pre{overflow-x:auto;background:var(--soft);padding:10px;border-radius:4px;font-size:15px;margin:8px 0}
