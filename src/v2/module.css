@@ -16,7 +16,7 @@
 .over{fill:none;stroke:var(--red);stroke-width:8;opacity:.85}
 .alert .face{fill:#b81f0e}.alert #dial text,.alert .needle{fill:#fff}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
-dl>div{border-top:1px solid #ffffff59;padding-top:4px}
+dl>div{border-top:1px solid #ffffff59;padding-top:4px;display:flex;flex-direction:column}dd{margin-top:auto}
 dt{font-size:15px;color:#d5d7d8}dd{font-size:21px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
 #status{margin-top:10px;color:#d5d7d8;font-size:15px}
 button{font:inherit;color:inherit;background:none;border:1.5px solid #ffffff80;border-radius:6px;min-height:44px;padding:6px 10px;cursor:pointer}

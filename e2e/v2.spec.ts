@@ -43,15 +43,14 @@ test('les trajets non roulants de la V1 ne sont pas listés', async ({ page }) =
   await fakeGps(page); await page.goto('/'); await page.click('#tab-volant'); await page.click('[data-k=plane]'); await page.click('#start'); await go(page, 100); await page.click('#start');
   await expect(page.locator('#trips li')).toHaveCount(1); await page.goto('/v2.html'); await expect(page.locator('#trips .empty')).toBeVisible(); await expect(page.locator('#distances li')).toHaveCount(0);
 });
-for (const [w, h, scheme] of [[360, 740, 'light'], [390, 844, 'dark'], [1366, 768, 'light']] as const) test(`mise en page ${w} px`, async ({ page }) => {
+for (const [w, h, scheme] of [[320, 640, 'light'], [360, 740, 'light'], [390, 844, 'dark'], [1366, 768, 'light']] as const) test(`mise en page ${w} px`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h }); await page.emulateMedia({ colorScheme: scheme }); await page.goto('/v2.html'); await page.selectOption('#source', 'demo'); await page.click('#start');
   for (const k of ['car', 'moto', 'bike', 'truck', 'bus', 'train']) {
     if (k === 'moto') await page.click('#others');
     await page.click(`[data-k=${k}]`); await expect(page.locator('#tag')).toHaveText('SIMULATION'); await page.waitForTimeout(k === 'car' ? 5000 : 200);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    // Lecture en une fois : le message d'état peut passer sur deux lignes et décaler la page entre deux mesures.
     const [max, avg, dial] = await page.evaluate(() => ['#r-max', '#r-avg', '#dial'].map((q) => { const b = document.querySelector(q)!.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width }; })) as [DOMRect, DOMRect, DOMRect];
-    expect(avg.y).toBeCloseTo(max.y, 0); // deux colonnes de mesures
+    expect(avg.y).toBeCloseTo(max.y, 0); // deux colonnes, valeurs alignées même si un libellé prend deux lignes
     if (w > 900) expect(max.x).toBeGreaterThan(dial.x + dial.width); // mesures à côté du cadran
     if (k === 'car' || k === 'bus') await page.screenshot({ path: `test-results/shots/v2-${k}-${w}.png` });
   }

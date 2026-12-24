@@ -15,3 +15,5 @@
 }
 /* Sans objet pour un véhicule roulant. */
 .reads>div:has(#r-vz){display:none}
+/* Un libellé sur deux lignes ne décale pas la valeur par rapport à sa voisine. */
+.reads>div{display:flex;flex-direction:column}.reads dd{margin-top:auto}
