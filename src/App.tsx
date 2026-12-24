@@ -6,7 +6,7 @@ import { VEHICLES } from './modules/vehicles/vehicles';
 import { convert, toMs, UNIT_IDS, UNITS } from './modules/speedometer/units';
 import { scaleFor } from './modules/speedometer/scale';
 import { alarm, EMBEDDED } from './services/device';
-import { decimals, fr } from './utils/format';
+import { decimals, fr, pace } from './utils/format';
 import { VehiclePicker } from './components/VehiclePicker';
 import { Dial } from './components/Dial';
 import { Readouts } from './components/Readouts';
@@ -56,7 +56,7 @@ export function App() {
           <header className="flex items-baseline justify-between gap-4"><h1>SPEEDOMETER</h1><p id="status" role="status" className="text-right leading-tight">{s.status}</p></header>
           <VehiclePicker value={vehicle} locked={live && s.source !== 'demo'} onChange={choose} />
           <div className="grid items-center gap-6 min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] min-[900px]:gap-12">
-            <div className="dialbox"><Dial {...{ scale, text, unit, tag, vehicle }} value={on ? shown : 0} limit={convert(limit, unit)} second={on && speed != null ? `${fr(convert(speed, second)!, second === 'ms' ? 1 : 0)} ${UNITS[second].label}` : ''} /></div>
+            <div className="dialbox"><Dial {...{ scale, text, unit, tag, vehicle }} value={on ? shown : 0} limit={convert(limit, unit)} second={on && speed != null ? v.onFoot ? pace(speed) : `${fr(convert(speed, second)!, second === 'ms' ? 1 : 0)} ${UNITS[second].label}` : ''} /></div>
             <div>
               <Readouts sample={s.sample} trip={s.trip} {...{ unit, vehicle }} />
               <div className="mt-5 flex gap-2.5">

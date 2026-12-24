@@ -1,5 +1,5 @@
 export type UnitId = 'kmh' | 'mph' | 'kn' | 'ms' | 'mach';
-export type VehicleId = 'car' | 'moto' | 'truck' | 'bus' | 'bike' | 'train' | 'boat' | 'drone' | 'heli' | 'plane' | 'rocket';
+export type VehicleId = 'car' | 'moto' | 'truck' | 'bus' | 'bike' | 'walk' | 'run' | 'train' | 'boat' | 'drone' | 'heli' | 'plane' | 'rocket';
 export type Medium = 'road' | 'water' | 'air' | 'space';
 export type SourceId = 'gps' | 'serial' | 'demo';
 export interface LatLon { lat: number; lon: number }
@@ -11,6 +11,7 @@ export interface Vehicle {
   /** Sous ce seuil (m/s), l'appareil est considéré immobile. */ dead: number;
   /** La vitesse affichée inclut la composante verticale. */ vert: boolean;
   /** Affiche une décimale. */ fine?: boolean;
+  /** À pied : allure affichée et déplacement recherché sur une durée plus longue. */ onFoot?: boolean;
 }
 
 /** Mesure brute reçue d'une source. Unités SI, t en millisecondes. */

@@ -22,7 +22,7 @@ export class Estimator {
     if (f.lat == null || f.lon == null) return null;
     const acc = f.acc ?? 10, here = { t: f.t, lat: f.lat, lon: f.lon, acc };
     if (acc > 200) return null;
-    this.hist = this.hist.filter((h) => f.t - h.t <= 12000 && f.t > h.t);
+    this.hist = this.hist.filter((h) => f.t - h.t <= (this.p.onFoot ? 30000 : 12000) && f.t > h.t);
     let out: Measure | null = null;
     for (const h of [...this.hist].reverse()) {
       const d = haversine(h, here), noise = Math.max(acc, h.acc), dt = (f.t - h.t) / 1000;

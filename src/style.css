@@ -27,7 +27,7 @@ button{cursor:pointer}:is(button,select):disabled{opacity:.5;cursor:default}
 .stage :focus-visible{outline-color:#fff}
 .wrap,main>section>*{max-width:1240px;margin-inline:auto}
 .vehicles{scrollbar-width:none}
-#root .vehicles button{flex:1 0 88px;border-color:transparent;padding:8px 4px 6px;line-height:1.2;display:grid;justify-items:center;gap:4px}
+#root .vehicles button{flex:1 0 auto;min-width:74px;border-color:transparent;padding:8px 6px 6px;line-height:1.2;display:grid;justify-items:center;gap:4px}
 #root .vehicles [aria-checked=true]{background:#fff;color:#16181a}
 .dialbox{width:min(100%,560px,74vh);margin-inline:auto}
 #dial{display:block;width:100%;overflow:visible}

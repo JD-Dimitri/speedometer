@@ -8,6 +8,7 @@ import { average, duration, Trip } from '../modules/analytics/trip';
 import { toCsv, toGpx, toJson } from '../modules/history/export';
 import { LineParser } from '../modules/telemetry/lineParser';
 import { Demo } from '../modules/simulation/demo';
+import { pace } from '../utils/format';
 import { VEHICLE_IDS, VEHICLES } from '../modules/vehicles/vehicles';
 
 let seed = 7;
@@ -49,6 +50,12 @@ test('immobile sans vitesse GPS : pas de vitesse fantôme', () => {
   const s = run(car, 60, (i) => ({ t: i * 1000, ...move(move({ lat: 48, lon: 2 }, 0, 2 * gauss()), 90, 2 * gauss()), acc: 8, speed: null })).slice(6);
   expect(Math.max(...s.map((x) => x.speed!))).toBeLessThan(1);
 });
+test('marche sans vitesse GPS : lente mais bien mesurée', () => {
+  let p = { lat: 48, lon: 2 };
+  const s = run(VEHICLES.walk, 90, (i) => { p = move(p, 60, 1.3); return { t: i * 1000, ...move(move(p, 0, gauss()), 90, gauss()), acc: 10, speed: null }; }).slice(30);
+  near(s.reduce((a, x) => a + x.speed!, 0) / s.length, 1.3, 0.2); expect(Math.min(...s.map((x) => x.speed!))).toBeGreaterThan(0.7);
+});
+test('allure', () => { expect(pace(1000 / 330)).toBe('05:30 min/km'); expect(pace(0)).toBe(''); });
 test('saut isolé rejeté, changement durable accepté', () => {
   const s = run(car, 16, (i) => ({ t: i * 1000, speed: i < 10 ? 20 : i === 10 ? 300 : 90 }));
   expect(s[10]!.rejected).toBe(true); near(s[10]!.speed, 20, 0.5); near(s[15]!.speed, 90, 1);
@@ -93,5 +100,5 @@ test('échelles du cadran régulières', () => {
 test.each(VEHICLE_IDS)('démonstration %s : valeurs plausibles', (k) => {
   const d = new Demo(k), s = run(VEHICLES[k], 1500, (i) => d.step(0.2, i * 200)); 
   expect(s.every((x) => Number.isFinite(x.speed) && Number.isFinite(x.lat))).toBe(true);
-  const max = Math.max(...s.map((x) => x.speed!)); expect(max).toBeGreaterThan(5); expect(max).toBeLessThan(900);
+  const max = Math.max(...s.map((x) => x.speed!)); expect(max).toBeGreaterThan(VEHICLES[k].onFoot ? 1 : 5); expect(max).toBeLessThan(900);
 });

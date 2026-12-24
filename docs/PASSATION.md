@@ -10,7 +10,7 @@ Dernière mise à jour : 24/12/2026.
 
 - Mesure : GPS de l'appareil, récepteur série USB ou Bluetooth (NMEA RMC et GGA), télémétrie JSON, démonstration simulée.
 - Filtrage : Kalman, rejet des sauts, vitesse déduite des positions si le GPS ne la fournit pas, vitesse 3D pour les engins volants.
-- 11 véhicules, 5 unités, alerte de vitesse, plein écran avec miroir pare-brise.
+- 13 modes (dont vélo, marche et course à pied avec allure), 5 unités, alerte de vitesse, plein écran avec miroir pare-brise.
 - Carte MapLibre et OpenStreetMap : position, tracé, départ, arrivée choisie ou réelle, distance et cap en ligne droite.
 - Position affichée dès l'ouverture, sans démarrer la mesure ; message sur la carte si le GPS est refusé ou en attente.
 - Trajets dans IndexedDB : consultation, relecture accélérée, export GPX, CSV et JSON.
@@ -18,8 +18,8 @@ Dernière mise à jour : 24/12/2026.
 
 ## Tests
 
-- `npm test` : 29 tests du moteur et du stockage.
-- `npm run test:e2e` : 19 parcours dans Chromium, avec GPS et récepteur série simulés et tuiles de carte remplacées.
+- `npm test` : 33 tests du moteur et du stockage.
+- `npm run test:e2e` : 20 parcours dans Chromium, avec GPS et récepteur série simulés et tuiles de carte remplacées.
 - **Non vérifié** : GPS réel en déplacement, récepteur USB ou Bluetooth réel, Safari et iPhone.
 - **CI** : `.github/workflows/ci.yml`, lancé à chaque push ; résultats dans l'onglet Actions du dépôt.
 

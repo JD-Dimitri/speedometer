@@ -4,6 +4,7 @@ import { move } from '../geolocation/geo';
 /** [vitesse de croisière m/s, latitude, longitude, période s, altitude m] */
 const COURSE: Record<VehicleId, [number, number, number, number, number]> = {
   car: [36, 48.8566, 2.3522, 60, 40], moto: [40, 43.6045, 1.444, 60, 150], truck: [24, 45.75, 4.85, 80, 170], bus: [14, 47.218, -1.553, 40, 20],
+  walk: [1.5, 48.8638, 2.327, 60, 35], run: [3.4, 48.8638, 2.327, 60, 35],
   bike: [8, 45.899, 6.129, 60, 450], train: [83, 47.0, 4.4, 120, 250], boat: [11, 43.24, 5.25, 60, 0], drone: [15, 44.84, -0.58, 40, 30],
   heli: [62, 45.92, 6.87, 90, 1800], plane: [235, 45.2, 1.2, 150, 9500], rocket: [0, 5.239, -52.768, 0, 0],
 };

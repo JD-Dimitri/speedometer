@@ -65,6 +65,12 @@ test('carte : attente, refus, puis nouvel essai', async ({ page }) => {
   await page.evaluate(() => window.fail(1)); await expect(page.locator('#maphelp')).toContainText('Position refusée');
   await page.click('#maphelp button'); await page.evaluate(() => window.fix(1e12, {})); await expect(page.locator('.pin.me')).toBeVisible(); await expect(page.locator('#maphelp')).toHaveCount(0);
 });
+test('course à pied : vitesse et allure', async ({ page }) => {
+  await fakeGps(page); await page.goto('/'); await page.click('[data-k=run]'); await page.click('#start');
+  await page.evaluate(() => { for (let i = 0; i < 10; i++) window.fix(1e12 + i * 1000, { speed: 3, latitude: 48 + i * 0.000027 }); });
+  await expect(page.locator('#big')).toHaveText('10,8'); await expect(page.locator('#dial .second')).toHaveText('05:33 min/km');
+  await page.screenshot({ path: 'test-results/shots/run.png' });
+});
 test('permission refusée : message clair, mesure arrêtée', async ({ page }) => {
   await fakeGps(page); await page.goto('/'); await page.click('#start'); await page.evaluate(() => window.fail(1));
   await expect(page.locator('#msg')).toContainText('refusé'); await expect(page.locator('#start')).toHaveText('Démarrer la mesure');
@@ -104,7 +110,7 @@ for (const [w, h, scheme] of [[360, 740, 'light'], [390, 844, 'dark'], [720, 900
   test(`mise en page ${w} px : aucun débordement, aiguille en place`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h }); await page.emulateMedia({ colorScheme: scheme }); await page.goto('/');
     await page.selectOption('#source', 'demo');
-    for (const k of ['car', 'moto', 'truck', 'bus', 'bike', 'train', 'boat', 'drone', 'heli', 'plane', 'rocket']) {
+    for (const k of ['car', 'moto', 'bike', 'walk', 'run', 'truck', 'bus', 'train', 'boat', 'drone', 'heli', 'plane', 'rocket']) {
       await page.click(`[data-k=${k}]`); if (k === 'car') await page.click('#start');
       await expect(page.locator('#tag')).toHaveText('SIMULATION');
       await page.waitForTimeout(k === 'heli' ? 7000 : k === 'rocket' ? 9000 : 300);
