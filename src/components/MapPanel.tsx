@@ -59,7 +59,7 @@ export function MapPanel({ s }: { s: State }) {
   } else if (!live && trip) info.push(track.length ? `Trajet du ${when(trip.start)} : ${distance(trip.distance)} en ${clock(duration(trip))}.` : 'Ce trajet ne contient aucune position.');
   else if (dest) info.push('Arrivée choisie : la distance s’affichera pendant la mesure.');
   else if (live && here) info.push('Départ et tracé enregistrés. Choisissez une arrivée pour connaître la distance restante.');
-  else if (here) info.push(`Vous êtes ici${acc ? `, à ${fr(acc)} m près` : ''}. Démarrez la mesure pour tracer le trajet.`);
+  else if (here) info.push(`Vous êtes ici${acc ? `, à ${fr(acc)} m près` : ''}. Démarrez le trajet pour tracer le trajet.`);
   else info.push('Le tracé apparaît dès la première position.');
   if (s.source === 'demo' && (live || trip)) info.push('Parcours fictif, généré par la démonstration.');
   if (EMBEDDED) info.push('Le fond de carte n’est pas disponible dans cet aperçu.');

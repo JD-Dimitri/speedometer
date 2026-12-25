@@ -52,6 +52,23 @@ test('GPS du navigateur sans vitesse fournie : vitesse calculée', async ({ page
   await expect(page.locator('#status')).toContainText('calculée d’après les positions');
   const v = parseFloat((await page.locator('#big').textContent())!); expect(v).toBeGreaterThan(80); expect(v).toBeLessThan(140);
 });
+test('vitesse en direct dès l’ouverture, bouton visible sans défiler', async ({ page }) => {
+  await fakeGps(page); await page.goto('/'); await expect(page.locator('#big')).toHaveText('–');
+  const b = (await page.locator('#start').boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(844);
+  await page.evaluate(() => { for (let i = 0; i < 5; i++) window.fix(1e12 + i * 1000, { speed: 10, latitude: 48 + i * 0.00009 }); });
+  await expect(page.locator('#big')).toHaveText('36'); await expect(page.locator('#status')).toHaveText('GPS actif'); await expect(page.locator('#trips .empty')).toBeVisible();
+  await expect(page.locator('#etat')).toContainText('Positions reçues5'); await expect(page.locator('#big')).toHaveText('–', { timeout: 9000 });
+});
+test('départ pendant la demande d’autorisation : la demande n’est pas annulée', async ({ page }) => {
+  await fakeGps(page); await page.addInitScript(() => { const c = navigator.geolocation.clearWatch; (window as any).cleared = 0; navigator.geolocation.clearWatch = (i) => { (window as any).cleared++; c.call(navigator.geolocation, i); }; });
+  await page.goto('/'); await page.click('#start'); expect(await page.evaluate(() => (window as any).cleared)).toBe(0);
+  await drive(page); await expect(page.locator('#big')).toHaveText('72');
+});
+test('pas de satellite : nouvelle recherche par le réseau', async ({ page }) => {
+  await page.addInitScript(() => { navigator.geolocation.watchPosition = (ok, ko, o) => { ((window as any).asked ??= []).push(o?.enableHighAccuracy); setTimeout(() => o?.enableHighAccuracy ? ko?.({ code: 3 } as GeolocationPositionError) : ok({ timestamp: 1e12, coords: { latitude: 48, longitude: 2, accuracy: 30, speed: null, altitude: null, altitudeAccuracy: null, heading: null } } as GeolocationPosition), 100); return 1; }; });
+  await page.goto('/'); await expect(page.locator('.pin.me')).toBeVisible(); await expect(page.locator('#etat')).toContainText('réseau');
+  await page.waitForTimeout(500); expect(await page.evaluate(() => (window as any).asked)).toEqual([true, false, true]);
+});
 test('position visible sans démarrer la mesure, même immobile', async ({ page, context }) => {
   await context.setGeolocation({ latitude: 48.8705, longitude: 2.3051, accuracy: 20 }); await page.goto('/');
   await expect(page.locator('.pin.me')).toBeVisible(); await expect(page.locator('.pin.me')).toHaveAttribute('data-label', 'Vous êtes ici');
@@ -74,7 +91,7 @@ test('course à pied : vitesse et allure', async ({ page }) => {
 });
 test('permission refusée : message clair, mesure arrêtée', async ({ page }) => {
   await fakeGps(page); await page.goto('/'); await page.click('#start'); await page.evaluate(() => window.fail(1));
-  await expect(page.locator('#msg')).toContainText('refusé'); await expect(page.locator('#start')).toHaveText('Démarrer la mesure');
+  await expect(page.locator('#msg')).toContainText('refusé'); await expect(page.locator('#start')).toHaveText('Démarrer le trajet');
 });
 test('signal perdu : un tiret, jamais une ancienne vitesse', async ({ page }) => {
   await fakeGps(page); await page.goto('/'); await page.click('#start'); await drive(page); await expect(page.locator('#big')).toHaveText('72');

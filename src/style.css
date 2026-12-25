@@ -58,6 +58,7 @@ main>section{padding:36px max(4vw,16px);border-bottom:1px solid var(--line)}
 #distances .bar{height:12px}#distances .bar i{display:block;height:100%;min-width:3px;background:var(--red);border-radius:0 4px 4px 0}
 #distances .num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){#distances li{grid-template-columns:50px minmax(0,1fr) auto}#distances .bar{grid-column:1/-1;grid-row:2}}
+#etat dl{margin-top:12px}#etat dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--line)}#etat dd{font-weight:700;text-align:right}
 #trips li{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .facts{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:18px}
 pre{overflow-x:auto;background:var(--soft);padding:10px;border-radius:4px;font-size:15px;margin:8px 0}

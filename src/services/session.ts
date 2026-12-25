@@ -14,6 +14,8 @@ export type Mode = 'idle' | 'live' | 'replay';
 export type Locating = 'off' | 'wait' | 'ok' | 'denied' | 'file' | 'none';
 export interface State {
   /** Position réelle de l'appareil, connue même sans mesure. */ here: (LatLon & { acc: number | null }) | null; locating: Locating;
+  /** Vitesse en direct hors enregistrement. */ now: Sample | null;
+  gps: { fixes: number; error: number | null; precise: boolean };
   mode: Mode; source: SourceId; vehicle: VehicleId; status: string; message: string; sample: Sample | null;
   /** Trajet en cours, terminé, consulté ou relu. */ trip: TripData | null;
   /** Tracé affiché : chaque élément est un point utile, pas le bruit à l'arrêt. */ track: LatLon[];
@@ -24,7 +26,7 @@ const WINDOW = 300000, NO_STORAGE = 'Les trajets ne peuvent pas être enregistr�
 
 /** Pilote la mesure indépendamment de React ; l'interface s'y abonne. */
 export class Session {
-  state: State = { here: null, locating: 'off', mode: 'idle', source: 'gps', vehicle: 'car', status: 'Prêt', message: '', sample: null, trip: null, track: [], series: [], trips: [], replayRate: 5 };
+  state: State = { here: null, locating: 'off', now: null, gps: { fixes: 0, error: null, precise: true }, mode: 'idle', source: 'gps', vehicle: 'car', status: 'Prêt', message: '', sample: null, trip: null, track: [], series: [], trips: [], replayRate: 5 };
   private subs = new Set<() => void>();
   private trip: Trip | null = null;
   private est: Estimator | null = null;
@@ -32,6 +34,8 @@ export class Session {
   private run = 0;
   private seen = 0;
   private saved = 0;
+  private idle = new Estimator(VEHICLES.car);
+  private idleSeen = 0;
   private unwatch: (() => void) | null = null;
 
   constructor() {
@@ -41,39 +45,54 @@ export class Session {
         if (document.hidden) { this.unwatch?.(); this.unwatch = null; } else if (['ok', 'wait', 'none'].includes(this.state.locating)) this.locate();
         return;
       }
-      if (document.hidden) void this.save(); else void keepAwake(true);
+      if (document.hidden) void this.save(); else { void keepAwake(true); if (this.state.source === 'gps') this.locate(); } // certains téléphones coupent le suivi en arrière-plan
     });
     addEventListener('pagehide', () => { if (this.state.mode === 'live') void this.save(); });
     void this.refresh();
-    if (!EMBEDDED) this.locate();
+    if (!EMBEDDED) {
+      this.locate();
+      // Autorisation accordée après coup dans les réglages : on repart sans attendre un appui.
+      void navigator.permissions?.query({ name: 'geolocation' }).then((p) => { p.onchange = () => { if (p.state === 'granted' && this.state.locating !== 'ok') this.locate(); }; }).catch(() => {});
+    }
   }
+  /** Mode choisi à l'écran : il règle le filtrage de la vitesse en direct. */
+  setVehicle(v: VehicleId) { this.idle = new Estimator(VEHICLES[v]); this.set({ now: null }); }
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   snapshot = () => this.state;
   private set(p: Partial<State>) { this.state = { ...this.state, ...p }; this.subs.forEach((f) => f()); }
   private async refresh() { try { this.set({ trips: await listTrips() }); } catch { this.set({ message: NO_STORAGE }); } }
 
   /** Suit la position de l'appareil ; la mesure par GPS utilise le même suivi. Rend un message si c'est impossible. */
-  locate(): string | null {
+  locate(precise = true): string | null {
     this.unwatch?.(); this.unwatch = null;
     try {
       this.unwatch = watchDevice((f) => {
         if (f.lat != null && f.lon != null) this.set({ here: { lat: f.lat, lon: f.lon, acc: f.acc ?? null }, locating: 'ok' });
-        if (this.state.source === 'gps') this.onFix(f);
-      }, (code) => this.onGpsError(code));
+        this.set({ gps: { fixes: this.state.gps.fixes + 1, error: null, precise } });
+        // La position par réseau dépanne ; on relance aussitôt les satellites, seuls assez précis pour la vitesse.
+        if (!precise && f.lat != null) this.locate();
+        if (this.state.mode === 'live') { if (this.state.source === 'gps') this.onFix(f); return; }
+        const now = this.idle.push(f);
+        if (now) { this.idleSeen = performance.now(); this.set({ now, ...(this.state.mode === 'idle' && !this.state.trip ? { status: 'GPS actif' } : {}) }); }
+      }, (code) => this.onGpsError(code, precise), precise);
       if (this.state.locating !== 'ok') this.set({ locating: 'wait' });
       return null;
     } catch (e) { this.set({ locating: 'file' }); return (e as Error).message; }
   }
-  private onGpsError(code: number) {
+  private onGpsError(code: number, precise: boolean) {
+    this.set({ gps: { ...this.state.gps, error: code } });
     const measuring = this.state.mode === 'live' && this.state.source === 'gps';
     if (code === 1) {
       const web = location.protocol.startsWith('http');
       this.unwatch?.(); this.unwatch = null;
       this.set({ here: null, locating: web ? 'denied' : 'file' });
-      if (measuring) void this.stop().then(() => this.set({ message: web ? 'L’accès à la position est refusé. Autorisez la localisation pour cette page dans les réglages du navigateur, puis redémarrez la mesure.' : 'Le navigateur refuse le GPS à une page ouverte comme un fichier.' }));
+      if (measuring) void this.stop().then(() => this.set({ message: web ? 'L’accès à la position est refusé. Autorisez la localisation pour cette page dans les réglages du navigateur, puis redémarrez le trajet.' : 'Le navigateur refuse le GPS à une page ouverte comme un fichier.' }));
       return;
     }
-    if (!this.state.here) this.set({ locating: 'none' });
+    if (!this.state.here) {
+      this.set({ locating: 'none' });
+      if (precise) { this.locate(false); this.set({ locating: 'none' }); } // sans satellite : position par réseau
+    }
     if (measuring && !this.state.sample) this.set({ message: 'Pas encore de position. Vérifiez que la localisation est activée et placez-vous à ciel ouvert.' });
   }
 
@@ -90,7 +109,10 @@ export class Session {
   }
 
   private async open(source: SourceId, vehicle: VehicleId, baud: number): Promise<() => void> {
-    if (source === 'gps') { const refused = this.locate(); if (refused) throw Error(refused); return () => {}; }
+    if (source === 'gps') {
+      // Une demande d'autorisation est peut-être affichée : ne pas l'annuler en relançant la recherche.
+      const refused = this.unwatch && this.state.locating === 'wait' ? null : this.locate(); if (refused) throw Error(refused); return () => {};
+    }
     if (source === 'serial') return openSerial(baud, {
       fix: (f) => this.onFix(f),
       state: (p) => {
@@ -130,6 +152,8 @@ export class Session {
   }
 
   private tick() {
+    const n = this.state.now;
+    if (n?.speed != null && performance.now() - this.idleSeen > (n.derived ? 15000 : 6000)) this.set({ now: { ...n, speed: null, ground: null, vz: null, accel: null, heading: null }, ...(this.state.mode === 'idle' && !this.state.trip ? { status: 'Signal GPS perdu' } : {}) });
     if (this.state.mode !== 'live') return;
     const s = this.state.sample, now = performance.now(), age = now - this.seen;
     if (now - this.saved > 30000) { this.saved = now; void this.save(); }
